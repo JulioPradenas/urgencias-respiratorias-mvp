@@ -15,3 +15,5 @@ dbt/resp/target/
 dbt/resp/logs/
 logs/
 dbt_packages/
+.streamlit.pid
+.streamlit.log
