@@ -17,6 +17,7 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - **T4 dbt-bigquery (`dbt/resp`)** construido en `silver_resp` y `gold_resp`: 3 vistas staging, 2 tablas intermediate y 4 marts; `dbt build` **51 PASS / 0 ERROR**. `f_urgencias_semanal`: 12.151 filas (29 servicios × 419 semanas), `is_partial_week` marca 2026 semanas 51 y 53; 417 pares ISO año-semana con clima, 0 sin weather.
 - **T5/T5b pronóstico probabilístico y calibración (`forecast.py`)**: LightGBM cuantílico P10/P50/P90/P95, horizontes 1–4 semanas, holdout 52 semanas + 52 semanas de calibración conformal. Comparación: baseline MAE 970,6 / pinball 252,3; LightGBM raw MAE 550,3 / pinball 166,3 / cobertura P10–P90 0,627; **LightGBM calibrado MAE 548,1 / pinball 160,2 / cobertura 0,728**. Salidas `urgencias_forecast` (6.032), `forecast_metrics` (5), `forecast_model_comparison` (15). Detalle en [docs/t5-forecast-results.md](docs/t5-forecast-results.md).
 - **T6 alertas y escenarios (`alerts.py`, `scenarios.py`)**: alertas por razón P90/baseline estacional (verde/amarilla/naranja/roja) y escenarios de frío normal/moderado/extremo. Evaluación de alertas: recall 0,837, precisión 0,328 (global); 6.032 filas de alertas, 18.096 filas de escenarios. Detalle en [docs/t6-alerts-scenarios.md](docs/t6-alerts-scenarios.md).
+- **T7 dashboard Streamlit + capa Gemini (`app.py`, `ai_service.py`, `text_to_sql.py`)**: app local en dos pestañas (`Dashboard` y `Capa IA Gemini`), con guardarraíles SQL de solo lectura y visualización de pronóstico, alertas, escenarios y comparación de modelos. Detalle en [docs/t7-ai-dashboard.md](docs/t7-ai-dashboard.md).
 
 ## Stack y estructura
 
@@ -48,6 +49,8 @@ cp dbt/resp/profiles.yml.example dbt/resp/profiles.yml
 make dbt-build         # dbt build: silver_resp y gold_resp + tests
 make forecast          # backtest LightGBM calibrado + comparación + carga a gold_resp
 make alerts            # alertas, evaluación y escenarios de demanda + carga a gold_resp
+make app               # Streamlit local en http://localhost:8502 (Dashboard + Capa IA)
+make app-stop          # detener Streamlit
 make spike             # regenera docs/spike-t0-t3-report.md
 ```
 
@@ -61,7 +64,6 @@ make spike             # regenera docs/spike-t0-t3-report.md
 
 ## Próximos pasos
 
-- T7: capa Gemini text-to-SQL + dashboard Streamlit (2 pestañas, como parking).
 - T8: deploy en Streamlit Community Cloud + CI y docs de portafolio.
 - Mejoras T6: endurecer umbral de alerta (precisión baja) y calibrar P50–P95.
 - T6: alertas y escenarios de demanda; T7: Gemini text-to-SQL + Streamlit; T8: deploy.
