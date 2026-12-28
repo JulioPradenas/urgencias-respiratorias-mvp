@@ -15,6 +15,7 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - **Open-Meteo Historical Weather** (sin API key): 16 regiones, 2019-01-01→2026-12-28, 46.704 filas diarias, 0 días faltantes; una llamada batched (sequential daba 429).
 - Agregados T3: `deis_weekly_service` (140.844 filas), `weather_weekly_region` (6.688), `health_services` (29) cargados en BigQuery Sandbox `csa-obra-jp.bronze_resp` (~22,7 MB).
 - **T4 dbt-bigquery (`dbt/resp`)** construido en `silver_resp` y `gold_resp`: 3 vistas staging, 2 tablas intermediate y 4 marts; `dbt build` **51 PASS / 0 ERROR**. `f_urgencias_semanal`: 12.151 filas (29 servicios × 419 semanas), `is_partial_week` marca 2026 semanas 51 y 53; 417 pares ISO año-semana con clima, 0 sin weather.
+- **T5 pronóstico probabilístico (`forecast.py`)**: LightGBM cuantílico P10/P50/P90/P95, horizontes 1–4 semanas, holdout de 52 semanas. Salida `gold_resp.urgencias_forecast` (6.032 filas) y `gold_resp.forecast_metrics`; MAE global 522,2, pinball 157,3; cobertura P10–P90 0,649 (baja vs 0,80 nominal → calibrar en siguiente iteración). Detalle en [docs/t5-forecast-results.md](docs/t5-forecast-results.md).
 
 ## Stack y estructura
 
@@ -24,8 +25,9 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - `src/resp_mvp/ingest.py`, `aggregate.py`, `bigquery_store.py`, `cli.py`.
 - `tests/`: tests offline con fixtures y mocks (sin red ni credenciales).
 - `dbt/resp/`: proyecto dbt-bigquery con staging, intermediate, marts y tests.
+- `src/resp_mvp/forecast.py`, `dataset.py`, `forecast_run.py`: pronóstico cuantílico, carga de gold, backtest y salidas.
 - `scripts/spike_validate.py`: genera reporte GO/NO-GO.
-- `Makefile`: `test`, `lint`, `fetch-deis`, `ingest`, `aggregate`, `load-bigquery`, `dbt-build`, `spike`.
+- `Makefile`: `test`, `lint`, `fetch-deis`, `ingest`, `aggregate`, `load-bigquery`, `dbt-build`, `forecast`, `spike`.
 
 ## Comandos
 
@@ -42,6 +44,7 @@ make aggregate         # agrega semanal por servicio y región
 make load-bigquery     # carga bronze_resp en BigQuery Sandbox
 cp dbt/resp/profiles.yml.example dbt/resp/profiles.yml
 make dbt-build         # dbt build: silver_resp y gold_resp + tests
+make forecast          # backtest LightGBM + carga urgencias_forecast/forecast_metrics
 make spike             # regenera docs/spike-t0-t3-report.md
 ```
 
@@ -55,5 +58,5 @@ make spike             # regenera docs/spike-t0-t3-report.md
 
 ## Próximos pasos
 
-- T5: forecast cuantílico LightGBM por Servicio × semana, horizontes 1–4, P50/P90/P95 + backtest temporal (usar `f_urgencias_semanal` excluyendo `is_partial_week` y unir `f_exposicion_ambiental_semanal` vía `dim_week.iso_year/iso_week`).
+- T5b: calibrar intervalos (conformal/split calibration) y comparar contra baseline; luego T6 alertas/escenarios, T7 Gemini + Streamlit, T8 deploy.
 - T6: alertas y escenarios de demanda; T7: Gemini text-to-SQL + Streamlit; T8: deploy.
