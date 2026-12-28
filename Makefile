@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 VENV_BIN := .venv/bin
 
-.PHONY: test lint fetch-deis ingest aggregate load-bigquery dbt-build forecast spike
+.PHONY: test lint fetch-deis ingest aggregate load-bigquery dbt-build forecast alerts spike
 
 test:
 	$(VENV_BIN)/python -m pytest -q
@@ -27,6 +27,9 @@ dbt-build:
 
 forecast:
 	set -a; . ./.env; set +a; $(VENV_BIN)/python -m resp_mvp.cli forecast
+
+alerts:
+	set -a; . ./.env; set +a; $(VENV_BIN)/python -m resp_mvp.cli alerts
 
 spike:
 	$(VENV_BIN)/python scripts/spike_validate.py --bq-project csa-obra-jp --out docs/spike-t0-t3-report.md

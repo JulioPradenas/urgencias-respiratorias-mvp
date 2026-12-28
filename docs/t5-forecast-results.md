@@ -1,41 +1,43 @@
-# T5 — Pronóstico probabilístico (LightGBM cuantílico)
+# T5 — Pronóstico probabilístico (LightGBM cuantílico) + T5b calibración
 
 ## Configuración
 
 - **Target:** `consultations_total_respiratory` (J00-J98) por `health_service_code` × semana epidemiológica.
-- **Exclusiones:** semanas parciales (`is_partial_week = TRUE`, 2026 semanas 51 y 53).
-- **Horizontes:** 1, 2, 3 y 4 semanas.
-- **Cuantiles:** P10, P50, P90 y P95.
-- **Backtest temporal:** últimas 52 semanas completas como holdout; entrenamiento solo con targets anteriores al corte (sin shuffle ni fuga).
-- **Features sin fuga:** lags 0/1/2/4/52 del target, medias móviles 4/8, máximo 4 semanas, clima de la semana origen (temperatura mínima media, días fríos ≤5 °C, precipitación y sus medias móviles de 4 semanas), calendario de la semana objetivo (sin/cos anual, invierno), horizonte y servicio.
-- **Modelo:** `LGBMRegressor(objective="quantile", alpha=q)` por cuantil, 300 árboles, seed 42; salida ordenada P10 ≤ P50 ≤ P90 ≤ P95 y recortada a ≥ 0.
-- **Fallback:** línea base determinística por cuantiles históricos de las últimas 52 semanas por servicio si LightGBM no está disponible.
+- **Exclusiones:** `is_partial_week = TRUE` (2026 semanas 51 y 53).
+- **Horizontes:** 1–4 semanas. **Cuantiles:** P10, P50, P90, P95.
+- **Backtest temporal:** últimas 52 semanas completas como test; 52 semanas previas como calibración (conformal split); entrenamiento LightGBM con lo anterior (sin fuga ni shuffle).
+- **Calibración T5b:** ajuste conformal aditivo por horizonte y cuantil usando residuos fuera de muestra de la ventana de calibración; predicciones ordenadas P10 ≤ P50 ≤ P90 ≤ P95 y recortadas a ≥ 0.
+- **Comparación:** baseline histórico (cuantiles de las últimas 52 semanas por servicio) vs LightGBM raw vs LightGBM calibrado.
+- **Fallback:** baseline determinístico si LightGBM no está instalado.
 
-## Resultados del backtest real (LightGBM)
+## Comparación global (6.032 filas)
+
+| Variante | MAE (P50) | Pinball loss | Cobertura P10–P90 | Cobertura P50–P95 |
+|---|---:|---:|---:|---:|
+| Baseline | 970,6 | 252,3 | 0,826 | 0,342 |
+| LightGBM raw | 550,3 | 166,3 | 0,627 | 0,321 |
+| **LightGBM calibrado** | **548,1** | **160,2** | **0,728** | **0,397** |
+
+## LightGBM calibrado por horizonte
 
 | Horizonte | Filas | MAE (P50) | Pinball loss | Cobertura P10–P90 | Cobertura P50–P95 |
 |---|---:|---:|---:|---:|---:|
-| 1 semana | 1.508 | 345,9 | 98,9 | 0,681 | 0,379 |
-| 2 semanas | 1.508 | 472,4 | 141,5 | 0,641 | 0,355 |
-| 3 semanas | 1.508 | 592,1 | 181,6 | 0,632 | 0,326 |
-| 4 semanas | 1.508 | 678,2 | 207,1 | 0,641 | 0,334 |
-| **Global** | **6.032** | **522,2** | **157,3** | **0,649** | **0,348** |
+| 1 semana | 1.508 | 363,8 | 104,6 | 0,726 | 0,377 |
+| 2 semanas | 1.508 | 492,7 | 146,0 | 0,723 | 0,397 |
+| 3 semanas | 1.508 | 623,5 | 182,2 | 0,727 | 0,404 |
+| 4 semanas | 1.508 | 712,3 | 208,0 | 0,737 | 0,410 |
+| **Global** | **6.032** | **548,1** | **160,2** | **0,728** | **0,397** |
 
 ## Lectura honesta
 
-- El modelo acierta el orden de magnitud y el P50 empeora de forma esperable a mayor horizonte (MAE 346 → 678).
-- **La calibración de intervalos es insuficiente:** P10–P90 cubre 64,9% cuando nominalmente debería acercarse a 80%, y P50–P95 cubre 34,8%. Antes de usar alertas operativas hay que calibrar (conformal prediction o reentrenamiento de cuantiles) y comparar contra baseline.
-- Conteos semanales son ruidosos y la serie 2019–2026 incluye cambios de régimen (COVID 2020–2021); esto explica parte del error.
+- LightGBM calibrado reduce MAE ~44% y pinball ~36% frente al baseline.
+- La calibración conformal lleva la cobertura P10–P90 de 0,627 a 0,728 (más cerca del 0,80 nominal, aún conservadora); P50–P95 queda en 0,397 (esperado ~0,45 si estuviera perfectamente calibrado).
+- El error crece de forma esperable con el horizonte (MAE 364 → 712).
+- Queda pendiente calibrar por temporada/región o usar CQR completo antes de alertas operativas.
 
 ## Salidas
 
 - `data/gold/urgencias_forecast.parquet` (6.032 filas) → BigQuery `csa-obra-jp.gold_resp.urgencias_forecast`.
-- `data/gold/forecast_metrics.parquet` (5 filas) → BigQuery `csa-obra-jp.gold_resp.forecast_metrics`.
-- `exports/tableau/urgencias_forecast.csv` y `exports/tableau/forecast_metrics.csv`.
-- `data/gold/forecast_metrics.json`.
-
-## Siguiente iteración sugerida
-
-- Calibrar intervalos por horizonte (conformal / split calibration) y validar en una temporada completa.
-- Comparar contra baseline histórico y modelo por horizonte separado.
-- Incorporar MP2.5 (SINCA) e ISP como features en Fase 2.
+- `data/gold/forecast_metrics.parquet` (5 filas) → `gold_resp.forecast_metrics`.
+- `data/gold/forecast_model_comparison.parquet` (15 filas) → `gold_resp.forecast_model_comparison`.
+- CSVs equivalentes en `exports/tableau/`.

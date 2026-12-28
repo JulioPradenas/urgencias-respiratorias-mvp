@@ -15,7 +15,8 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - **Open-Meteo Historical Weather** (sin API key): 16 regiones, 2019-01-01→2026-12-28, 46.704 filas diarias, 0 días faltantes; una llamada batched (sequential daba 429).
 - Agregados T3: `deis_weekly_service` (140.844 filas), `weather_weekly_region` (6.688), `health_services` (29) cargados en BigQuery Sandbox `csa-obra-jp.bronze_resp` (~22,7 MB).
 - **T4 dbt-bigquery (`dbt/resp`)** construido en `silver_resp` y `gold_resp`: 3 vistas staging, 2 tablas intermediate y 4 marts; `dbt build` **51 PASS / 0 ERROR**. `f_urgencias_semanal`: 12.151 filas (29 servicios × 419 semanas), `is_partial_week` marca 2026 semanas 51 y 53; 417 pares ISO año-semana con clima, 0 sin weather.
-- **T5 pronóstico probabilístico (`forecast.py`)**: LightGBM cuantílico P10/P50/P90/P95, horizontes 1–4 semanas, holdout de 52 semanas. Salida `gold_resp.urgencias_forecast` (6.032 filas) y `gold_resp.forecast_metrics`; MAE global 522,2, pinball 157,3; cobertura P10–P90 0,649 (baja vs 0,80 nominal → calibrar en siguiente iteración). Detalle en [docs/t5-forecast-results.md](docs/t5-forecast-results.md).
+- **T5/T5b pronóstico probabilístico y calibración (`forecast.py`)**: LightGBM cuantílico P10/P50/P90/P95, horizontes 1–4 semanas, holdout 52 semanas + 52 semanas de calibración conformal. Comparación: baseline MAE 970,6 / pinball 252,3; LightGBM raw MAE 550,3 / pinball 166,3 / cobertura P10–P90 0,627; **LightGBM calibrado MAE 548,1 / pinball 160,2 / cobertura 0,728**. Salidas `urgencias_forecast` (6.032), `forecast_metrics` (5), `forecast_model_comparison` (15). Detalle en [docs/t5-forecast-results.md](docs/t5-forecast-results.md).
+- **T6 alertas y escenarios (`alerts.py`, `scenarios.py`)**: alertas por razón P90/baseline estacional (verde/amarilla/naranja/roja) y escenarios de frío normal/moderado/extremo. Evaluación de alertas: recall 0,837, precisión 0,328 (global); 6.032 filas de alertas, 18.096 filas de escenarios. Detalle en [docs/t6-alerts-scenarios.md](docs/t6-alerts-scenarios.md).
 
 ## Stack y estructura
 
@@ -25,9 +26,10 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - `src/resp_mvp/ingest.py`, `aggregate.py`, `bigquery_store.py`, `cli.py`.
 - `tests/`: tests offline con fixtures y mocks (sin red ni credenciales).
 - `dbt/resp/`: proyecto dbt-bigquery con staging, intermediate, marts y tests.
-- `src/resp_mvp/forecast.py`, `dataset.py`, `forecast_run.py`: pronóstico cuantílico, carga de gold, backtest y salidas.
+- `src/resp_mvp/forecast.py`, `dataset.py`, `forecast_run.py`: pronóstico cuantílico, calibración, carga de gold, backtest y salidas.
+- `src/resp_mvp/alerts.py`, `scenarios.py`, `alerts_run.py`: alertas y escenarios de demanda.
 - `scripts/spike_validate.py`: genera reporte GO/NO-GO.
-- `Makefile`: `test`, `lint`, `fetch-deis`, `ingest`, `aggregate`, `load-bigquery`, `dbt-build`, `forecast`, `spike`.
+- `Makefile`: `test`, `lint`, `fetch-deis`, `ingest`, `aggregate`, `load-bigquery`, `dbt-build`, `forecast`, `alerts`, `spike`.
 
 ## Comandos
 
@@ -44,7 +46,8 @@ make aggregate         # agrega semanal por servicio y región
 make load-bigquery     # carga bronze_resp en BigQuery Sandbox
 cp dbt/resp/profiles.yml.example dbt/resp/profiles.yml
 make dbt-build         # dbt build: silver_resp y gold_resp + tests
-make forecast          # backtest LightGBM + carga urgencias_forecast/forecast_metrics
+make forecast          # backtest LightGBM calibrado + comparación + carga a gold_resp
+make alerts            # alertas, evaluación y escenarios de demanda + carga a gold_resp
 make spike             # regenera docs/spike-t0-t3-report.md
 ```
 
@@ -58,5 +61,7 @@ make spike             # regenera docs/spike-t0-t3-report.md
 
 ## Próximos pasos
 
-- T5b: calibrar intervalos (conformal/split calibration) y comparar contra baseline; luego T6 alertas/escenarios, T7 Gemini + Streamlit, T8 deploy.
+- T7: capa Gemini text-to-SQL + dashboard Streamlit (2 pestañas, como parking).
+- T8: deploy en Streamlit Community Cloud + CI y docs de portafolio.
+- Mejoras T6: endurecer umbral de alerta (precisión baja) y calibrar P50–P95.
 - T6: alertas y escenarios de demanda; T7: Gemini text-to-SQL + Streamlit; T8: deploy.

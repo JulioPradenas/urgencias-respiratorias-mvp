@@ -56,11 +56,22 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--export-dir", type=Path, default=Path("exports") / "tableau"
     )
     forecast_parser.add_argument("--holdout-weeks", type=int, default=52)
+    forecast_parser.add_argument("--calibration-weeks", type=int, default=52)
     forecast_parser.add_argument("--seed", type=int, default=42)
     forecast_parser.add_argument(
         "--backend", choices=["auto", "lightgbm", "baseline"], default="auto"
     )
     forecast_parser.add_argument("--no-upload", action="store_true")
+
+    alerts_parser = subparsers.add_parser(
+        "alerts", help="build demand alerts and cold scenarios from T5 forecasts"
+    )
+    alerts_parser.add_argument("--project", default=None)
+    alerts_parser.add_argument("--data-dir", type=Path, default=Path("data"))
+    alerts_parser.add_argument(
+        "--export-dir", type=Path, default=Path("exports") / "tableau"
+    )
+    alerts_parser.add_argument("--no-upload", action="store_true")
 
     args = parser.parse_args(argv)
     settings = load_settings()
@@ -109,8 +120,23 @@ def main(argv: Sequence[str] | None = None) -> int:
             data_dir=args.data_dir,
             export_dir=args.export_dir,
             holdout_weeks=args.holdout_weeks,
+            calibration_weeks=args.calibration_weeks,
             seed=args.seed,
             backend=args.backend,
+            location=settings.bigquery_location,
+            upload=not args.no_upload,
+        )
+        print(json.dumps(summary, indent=2, default=str))
+    elif args.command == "alerts":
+        from resp_mvp.alerts_run import run_alerts_scenarios
+
+        project = args.project or settings.bigquery_project
+        if not project:
+            raise SystemExit("Set BIGQUERY_PROJECT in .env or pass --project")
+        summary = run_alerts_scenarios(
+            project=project,
+            data_dir=args.data_dir,
+            export_dir=args.export_dir,
             location=settings.bigquery_location,
             upload=not args.no_upload,
         )

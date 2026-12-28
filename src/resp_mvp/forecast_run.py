@@ -11,7 +11,7 @@ from resp_mvp.dataset import load_gold_frame
 from resp_mvp.forecast import (
     DEFAULT_HORIZONS,
     DEFAULT_QUANTILES,
-    forecast_backtest,
+    forecast_backtest_calibrated,
     metrics_to_frame,
 )
 from resp_mvp.ingest import write_parquet
@@ -23,6 +23,7 @@ def run_forecast(
     export_dir: Path = Path("exports") / "tableau",
     client: Any = None,
     holdout_weeks: int = 52,
+    calibration_weeks: int = 52,
     horizons: tuple[int, ...] = DEFAULT_HORIZONS,
     quantiles: tuple[float, ...] = DEFAULT_QUANTILES,
     seed: int = 42,
@@ -33,9 +34,10 @@ def run_forecast(
     if not project:
         raise ValueError("BIGQUERY_PROJECT or --project is required")
     gold = load_gold_frame(project=project, client=client)
-    forecast, metrics = forecast_backtest(
+    forecast, metrics, comparison = forecast_backtest_calibrated(
         gold,
         holdout_weeks=holdout_weeks,
+        calibration_weeks=calibration_weeks,
         horizons=horizons,
         quantiles=quantiles,
         seed=seed,
@@ -49,12 +51,16 @@ def run_forecast(
 
     forecast_path = gold_dir / "urgencias_forecast.parquet"
     metrics_path = gold_dir / "forecast_metrics.parquet"
+    comparison_path = gold_dir / "forecast_model_comparison.parquet"
     forecast_rows = write_parquet(forecast, forecast_path)
     write_parquet(metrics_frame, metrics_path)
+    write_parquet(comparison, comparison_path)
     forecast_csv = export_dir / "urgencias_forecast.csv"
     metrics_csv = export_dir / "forecast_metrics.csv"
+    comparison_csv = export_dir / "forecast_model_comparison.csv"
     forecast.to_csv(forecast_csv, index=False)
     metrics_frame.to_csv(metrics_csv, index=False)
+    comparison.to_csv(comparison_csv, index=False)
     metrics_json_path = gold_dir / "forecast_metrics.json"
     metrics_json_path.write_text(
         json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8"
@@ -65,11 +71,14 @@ def run_forecast(
         "rows": forecast_rows,
         "metrics": metrics["overall"],
         "by_horizon": metrics["by_horizon"],
+        "variants": metrics["variants"],
         "paths": {
             "forecast_parquet": str(forecast_path),
             "metrics_parquet": str(metrics_path),
+            "comparison_parquet": str(comparison_path),
             "forecast_csv": str(forecast_csv),
             "metrics_csv": str(metrics_csv),
+            "comparison_csv": str(comparison_csv),
             "metrics_json": str(metrics_json_path),
         },
     }
@@ -88,6 +97,14 @@ def run_forecast(
                 project=project,
                 dataset_id="gold_resp",
                 table_id="forecast_metrics",
+                client=client,
+                location=location,
+            ),
+            "gold_resp.forecast_model_comparison": load_parquet_to_table(
+                comparison_path,
+                project=project,
+                dataset_id="gold_resp",
+                table_id="forecast_model_comparison",
                 client=client,
                 location=location,
             ),
