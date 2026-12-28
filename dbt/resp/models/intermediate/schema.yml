@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: int_urgencias_servicio_semana
+    description: One row per health service and epidemiological week with pivoted consultation and hospitalization counts.
+    columns:
+      - name: health_service_code
+        tests: [not_null]
+      - name: week_index
+        tests: [not_null]
+      - name: consultations_total_respiratory
+        tests: [not_null]
+
+  - name: int_semana_cobertura
+    description: Weekly national reporting coverage and partial-week flag.
+    columns:
+      - name: week_index
+        tests: [not_null, unique]
+      - name: year
+        tests: [not_null]
+      - name: epi_week
+        tests: [not_null]

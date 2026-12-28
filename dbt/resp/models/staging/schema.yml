@@ -1,0 +1,62 @@
+version: 2
+
+sources:
+  - name: bronze_resp
+    schema: bronze_resp
+    tables:
+      - name: deis_weekly_service
+        description: DEIS SADU respiratory emergency consultations/hospitalizations by health service and week.
+      - name: weather_weekly_region
+        description: Weekly Open-Meteo temperature and precipitation summaries by Chilean region.
+      - name: health_services
+        description: Dimension of Chilean Health Services with primary region and establishment count.
+
+models:
+  - name: stg_deis_weekly
+    description: Typed DEIS weekly respiratory demand by health service, cause and row kind.
+    columns:
+      - name: health_service_code
+        tests: [not_null]
+      - name: week_index
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+      - name: epi_week
+        tests: [not_null]
+      - name: row_kind
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['consultations', 'hospitalizations']
+      - name: cause_key
+        tests:
+          - not_null
+          - accepted_values:
+              values:
+                - total_respiratory
+                - ira_alta
+                - influenza
+                - neumonia
+                - bronquitis
+                - crisis_obstructiva
+                - otra_respiratoria
+                - covid_identified
+                - covid_unidentified
+
+  - name: stg_weather_weekly
+    description: Typed weekly weather exposure by ISO week and region.
+    columns:
+      - name: region_name
+        tests: [not_null]
+      - name: iso_year
+        tests: [not_null]
+      - name: iso_week
+        tests: [not_null]
+
+  - name: stg_health_services
+    description: Typed Health Services dimension.
+    columns:
+      - name: health_service_code
+        tests: [not_null, unique]
+      - name: region_name
+        tests: [not_null]

@@ -10,3 +10,8 @@ data/
 docs/superpowers/plans/*.tmp
 *.log
 *.egg-info/
+dbt/resp/profiles.yml
+dbt/resp/target/
+dbt/resp/logs/
+logs/
+dbt_packages/

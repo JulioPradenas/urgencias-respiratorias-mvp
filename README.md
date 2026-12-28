@@ -14,6 +14,7 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - Semanas parciales recientes detectadas: **2026 semanas 51 y 53**; falta semana 52. Excluir del target.
 - **Open-Meteo Historical Weather** (sin API key): 16 regiones, 2019-01-01→2026-12-28, 46.704 filas diarias, 0 días faltantes; una llamada batched (sequential daba 429).
 - Agregados T3: `deis_weekly_service` (140.844 filas), `weather_weekly_region` (6.688), `health_services` (29) cargados en BigQuery Sandbox `csa-obra-jp.bronze_resp` (~22,7 MB).
+- **T4 dbt-bigquery (`dbt/resp`)** construido en `silver_resp` y `gold_resp`: 3 vistas staging, 2 tablas intermediate y 4 marts; `dbt build` **51 PASS / 0 ERROR**. `f_urgencias_semanal`: 12.151 filas (29 servicios × 419 semanas), `is_partial_week` marca 2026 semanas 51 y 53; 417 pares ISO año-semana con clima, 0 sin weather.
 
 ## Stack y estructura
 
@@ -22,8 +23,9 @@ Ver detalle en [docs/spike-t0-t3-report.md](docs/spike-t0-t3-report.md).
 - `src/resp_mvp/sources/open_meteo.py`: clima diario por región (llamada batched).
 - `src/resp_mvp/ingest.py`, `aggregate.py`, `bigquery_store.py`, `cli.py`.
 - `tests/`: tests offline con fixtures y mocks (sin red ni credenciales).
+- `dbt/resp/`: proyecto dbt-bigquery con staging, intermediate, marts y tests.
 - `scripts/spike_validate.py`: genera reporte GO/NO-GO.
-- `Makefile`: `test`, `lint`, `fetch-deis`, `ingest`, `aggregate`, `load-bigquery`, `spike`.
+- `Makefile`: `test`, `lint`, `fetch-deis`, `ingest`, `aggregate`, `load-bigquery`, `dbt-build`, `spike`.
 
 ## Comandos
 
@@ -38,6 +40,8 @@ make fetch-deis        # descarga Parquet DEIS (Playwright/WAF-aware)
 make ingest            # normaliza DEIS + fetch Open-Meteo
 make aggregate         # agrega semanal por servicio y región
 make load-bigquery     # carga bronze_resp en BigQuery Sandbox
+cp dbt/resp/profiles.yml.example dbt/resp/profiles.yml
+make dbt-build         # dbt build: silver_resp y gold_resp + tests
 make spike             # regenera docs/spike-t0-t3-report.md
 ```
 
@@ -51,6 +55,5 @@ make spike             # regenera docs/spike-t0-t3-report.md
 
 ## Próximos pasos
 
-- T4: proyecto `dbt/resp` (staging → intermediate → marts, tests) y esquemas `silver_resp`/`gold_resp`.
-- T5: forecast cuantílico LightGBM por Servicio × semana, horizontes 1–4, P50/P90/P95 + backtest temporal.
+- T5: forecast cuantílico LightGBM por Servicio × semana, horizontes 1–4, P50/P90/P95 + backtest temporal (usar `f_urgencias_semanal` excluyendo `is_partial_week` y unir `f_exposicion_ambiental_semanal` vía `dim_week.iso_year/iso_week`).
 - T6: alertas y escenarios de demanda; T7: Gemini text-to-SQL + Streamlit; T8: deploy.

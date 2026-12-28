@@ -1,0 +1,52 @@
+version: 2
+
+models:
+  - name: dim_health_service
+    description: Chilean Health Services dimension (one row per health_service_code).
+    columns:
+      - name: health_service_code
+        tests: [not_null, unique]
+      - name: health_service_name
+        tests: [not_null]
+      - name: region_name
+        tests: [not_null]
+
+  - name: dim_week
+    description: Epidemiological week dimension with ISO mapping and winter-season flag.
+    columns:
+      - name: week_index
+        tests: [not_null, unique]
+      - name: week_start_date
+        tests: [not_null]
+      - name: iso_year
+        tests: [not_null]
+      - name: iso_week
+        tests: [not_null]
+
+  - name: f_urgencias_semanal
+    description: Gold weekly respiratory emergency demand per health service and epidemiological week.
+    columns:
+      - name: health_service_code
+        tests: [not_null]
+      - name: week_index
+        tests: [not_null]
+      - name: year
+        tests: [not_null]
+      - name: epi_week
+        tests: [not_null]
+      - name: consultations_total_respiratory
+        tests: [not_null]
+      - name: is_partial_week
+        tests: [not_null]
+
+  - name: f_exposicion_ambiental_semanal
+    description: Gold weekly weather exposure by region and ISO week.
+    columns:
+      - name: region_name
+        tests: [not_null]
+      - name: iso_year
+        tests: [not_null]
+      - name: iso_week
+        tests: [not_null]
+      - name: tmin_mean_c
+        tests: [not_null]

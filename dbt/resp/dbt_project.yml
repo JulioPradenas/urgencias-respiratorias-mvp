@@ -1,0 +1,23 @@
+name: resp
+version: "1.0.0"
+config-version: 2
+
+profile: resp
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  resp:
+    staging:
+      +materialized: view
+      +schema: silver_resp
+    intermediate:
+      +materialized: table
+      +schema: silver_resp
+    marts:
+      +materialized: table
+      +schema: gold_resp

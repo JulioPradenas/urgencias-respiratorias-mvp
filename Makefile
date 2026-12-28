@@ -2,7 +2,7 @@ SHELL := /bin/bash
 
 VENV_BIN := .venv/bin
 
-.PHONY: test lint fetch-deis ingest aggregate load-bigquery spike
+.PHONY: test lint fetch-deis ingest aggregate load-bigquery dbt-build spike
 
 test:
 	$(VENV_BIN)/python -m pytest -q
@@ -21,6 +21,9 @@ aggregate:
 
 load-bigquery:
 	$(VENV_BIN)/python -m resp_mvp.cli load-bigquery
+
+dbt-build:
+	set -a; . ./.env; set +a; $(VENV_BIN)/dbt build --project-dir dbt/resp --profiles-dir dbt/resp
 
 spike:
 	$(VENV_BIN)/python scripts/spike_validate.py --bq-project csa-obra-jp --out docs/spike-t0-t3-report.md
