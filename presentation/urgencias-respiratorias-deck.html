@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="OpenDeck 1.0.0">
+<title>Urgencias respiratorias en Chile — Presentación del proyecto</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #0b2428; }
+  body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  deck-stage:not(:defined) { visibility: hidden; }
+  deck-stage { background: #0b2428; }
+
+  :root {
+    --ink: #0f1e22;
+    --muted: #53666a;
+    --soft: #e8efee;
+    --teal: #0e7c86;
+    --teal-dark: #0a5860;
+    --coral: #d95b4a;
+    --gold: #d99a2b;
+    --green: #3a8f5b;
+    --line: #cfdbda;
+  }
+
+  deck-stage [data-step] {
+    opacity: 0; transform: translateY(10px);
+    transition: opacity 480ms cubic-bezier(.2,0,0,1), transform 480ms cubic-bezier(.2,0,0,1);
+    pointer-events: none;
+  }
+  [data-step].step-visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  [data-step].step-past { opacity: 0.96; }
+  [data-step].step-current { opacity: 1; }
+  deck-stage .step-dots { position: absolute; bottom: 32px; left: 92px; display: none; gap: 8px; align-items: center; z-index: 4; }
+  deck-stage .step-dots.has-steps { display: flex; }
+  .step-dots .dot { width: 14px; height: 3px; background: rgba(15,30,34,.22); transition: background 200ms ease, width 200ms ease; }
+  .step-dots .dot.on { background: rgba(15,30,34,.5); }
+  .step-dots .dot.current { background: var(--teal); width: 28px; }
+  .dark .step-dots .dot { background: rgba(255,255,255,.28); }
+  .dark .step-dots .dot.on { background: rgba(255,255,255,.55); }
+  [data-tip] { cursor: help; border-bottom: 2px dotted rgba(14,124,134,.5); }
+  #deck-tip {
+    position: fixed; left: 0; top: 0; background: #10282c; color: #fff;
+    padding: 16px 20px; font-size: 22px; line-height: 1.4; max-width: 560px;
+    pointer-events: none; opacity: 0; z-index: 9999;
+    box-shadow: 0 12px 40px rgba(0,0,0,.28); transition: opacity 180ms ease; --tip-arrow-x: 50%;
+  }
+  #deck-tip.show { opacity: 1; }
+  #deck-tip::after { content: ''; position: absolute; left: var(--tip-arrow-x); width: 12px; height: 12px; background: #10282c; transform: translateX(-50%) rotate(45deg); bottom: -6px; top: auto; }
+  #deck-tip.below::after { bottom: auto; top: -6px; }
+
+  section {
+    background: #f6f8f7; color: var(--ink); position: relative; overflow: hidden;
+    box-sizing: border-box; padding: 64px 92px 76px;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  section.dark {
+    background:
+      radial-gradient(circle at 85% 18%, rgba(14,124,134,.42), transparent 36%),
+      radial-gradient(circle at 8% 90%, rgba(217,91,74,.22), transparent 34%),
+      #0b2428;
+    color: #f7fbfa;
+  }
+  section.dark .muted, section.dark .sub { color: #b8d2d3; }
+  section.dark [data-tip] { border-bottom-color: rgba(255,255,255,.5); }
+
+  .eyebrow { font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: var(--teal); font-weight: 800; margin: 0 0 18px; }
+  .dark .eyebrow { color: #7fd3d6; }
+  h1 { font-size: 82px; line-height: 1.02; font-weight: 800; margin: 0 0 22px; letter-spacing: -.025em; }
+  h2 { font-size: 54px; line-height: 1.06; font-weight: 800; margin: 0 0 30px; letter-spacing: -.02em; }
+  h3 { font-size: 30px; line-height: 1.15; margin: 0 0 10px; font-weight: 750; }
+  h4 { font-size: 24px; margin: 0 0 8px; font-weight: 750; }
+  p { margin: 0; }
+  .lead { font-size: 31px; line-height: 1.35; color: #d7ecec; max-width: 1360px; }
+  .sub { font-size: 25px; line-height: 1.35; color: var(--muted); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .chip { border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.07); border-radius: 999px; padding: 11px 18px; font-size: 20px; font-weight: 650; color: #e8f5f4; }
+  .chip.light { border-color: #c5d7d5; background: #fff; color: var(--teal-dark); }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: stretch; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; align-items: stretch; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items: stretch; }
+  .card {
+    background: #fff; border: 1px solid #d6e2e0; border-radius: 20px; padding: 28px 30px;
+    box-shadow: 0 8px 26px rgba(15,30,34,.05);
+  }
+  .card.soft { background: #edf4f3; border-color: #d2e2df; box-shadow: none; }
+  .card.teal { border-top: 5px solid var(--teal); }
+  .card.coral { border-top: 5px solid var(--coral); }
+  .card.gold { border-top: 5px solid var(--gold); }
+  .card.green { border-top: 5px solid var(--green); }
+  .card.dark-card { background: #10282c; color: #f3fbfa; border-color: #26484e; }
+  .card.dark-card .muted { color: #b7d1d2; }
+  .card p, .card li { font-size: 23px; line-height: 1.35; color: var(--muted); }
+  .card.dark-card p, .card.dark-card li { color: #c7dedf; }
+  .card h3 { font-size: 28px; }
+  .card ul { margin: 8px 0 0; padding-left: 22px; }
+  .card li { margin: 6px 0; }
+
+  .kpi { background: #fff; border: 1px solid #d6e2e0; border-radius: 18px; padding: 20px 22px; }
+  .kpi .num { font-size: 42px; line-height: 1; font-weight: 850; color: var(--teal); letter-spacing: -.02em; }
+  .kpi .lbl { font-size: 19px; line-height: 1.25; color: var(--muted); margin-top: 8px; font-weight: 600; }
+  .kpi.coral .num { color: var(--coral); }
+  .kpi.gold .num { color: var(--gold); }
+
+  .callout { margin-top: 24px; border-left: 6px solid var(--teal); background: #e7f1f0; padding: 18px 24px; border-radius: 0 14px 14px 0; font-size: 24px; line-height: 1.35; }
+  .callout.coral { border-left-color: var(--coral); background: #fbeeea; }
+  .callout.gold { border-left-color: var(--gold); background: #fbf4e4; }
+  .callout strong { color: var(--ink); }
+
+  .flow { display: flex; align-items: stretch; gap: 10px; margin-top: 10px; }
+  .flow-box { flex: 1; background: #fff; border: 1px solid #cbdedc; border-radius: 18px; padding: 20px 18px; min-height: 260px; display: flex; flex-direction: column; }
+  .flow-box .step-no { width: 38px; height: 38px; border-radius: 50%; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; margin-bottom: 14px; }
+  .flow-box h3 { font-size: 25px; margin-bottom: 8px; }
+  .flow-box p { font-size: 20px; line-height: 1.35; color: var(--muted); }
+  .flow-box .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 17px; color: var(--teal-dark); margin-top: auto; padding-top: 12px; }
+  .arrow { display: flex; align-items: center; font-size: 32px; color: var(--teal); font-weight: 800; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 22px; background: #fff; border-radius: 16px; overflow: hidden; }
+  th { text-align: left; background: #e3efee; color: var(--dark, #0f1e22); font-size: 18px; text-transform: uppercase; letter-spacing: .06em; padding: 12px 16px; }
+  td { padding: 12px 16px; border-top: 1px solid #e1eae9; color: #263b3f; }
+  tr.highlight td { background: #e9f5ef; font-weight: 750; color: #124b36; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .bar-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+  .bar-row { display: grid; grid-template-columns: 160px 1fr 110px; gap: 14px; align-items: center; font-size: 21px; }
+  .bar-track { height: 22px; border-radius: 99px; background: #dfeae9; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0e7c86, #64bcc0); }
+  .bar-fill.coral { background: linear-gradient(90deg, #d95b4a, #ee9a86); }
+  .bar-fill.gold { background: linear-gradient(90deg, #c78a20, #edc06a); }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .small { font-size: 19px; line-height: 1.35; color: var(--muted); }
+  .tag { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 16px; font-weight: 750; letter-spacing: .03em; }
+  .tag.red { background: #fbe1dc; color: #9f2e20; }
+  .tag.orange { background: #fbead2; color: #955c08; }
+  .tag.yellow { background: #f8f2c7; color: #746208; }
+  .tag.green { background: #dff1e6; color: #24663f; }
+
+  .quote { font-size: 32px; line-height: 1.35; font-weight: 650; color: #0f1e22; border-left: 6px solid var(--teal); padding-left: 26px; }
+  .dark .quote { color: #f3fbfa; border-left-color: #72cfd1; }
+  .footnote { position: absolute; left: 92px; bottom: 34px; font-size: 17px; color: #7a8d8f; letter-spacing: .02em; }
+  .dark .footnote { color: #8fb3b5; }
+  .two-col { display: grid; grid-template-columns: 1.15fr .85fr; gap: 28px; align-items: start; }
+  .kicker { font-size: 22px; font-weight: 700; color: var(--teal); margin-bottom: 8px; }
+  .divider { height: 1px; background: #cbdad8; margin: 18px 0; }
+</style>
+</head>
+<body>
+
+<deck-stage width="1920" height="1080">
+
+  <!-- 1. Portada -->
+  <section data-label="Portada" class="dark" data-speaker-notes="Abre con el gancho: no es un ejercicio de modelo; es una pregunta de gestión pública convertida en un sistema reproducible.">
+    <p class="eyebrow">Portafolio · Data Engineering + BI + Data Science aplicado</p>
+    <h1>Urgencias respiratorias<br>en Chile</h1>
+    <p class="lead">De datos abiertos a decisión: pronóstico probabilístico, alertas, escenarios y una capa de IA con guardarraíles.</p>
+    <div class="chips">
+      <span class="chip">DEIS SADU + Open-Meteo</span>
+      <span class="chip">BigQuery Sandbox</span>
+      <span class="chip">dbt</span>
+      <span class="chip">LightGBM cuantílico</span>
+      <span class="chip">Conformal</span>
+      <span class="chip">Streamlit + Gemini</span>
+    </div>
+    <p class="footnote">Julio Pradenas · Etapa T7 · Diciembre 2026</p>
+  </section>
+
+  <!-- 2. Contexto -->
+  <section data-label="Por qué importa" data-speaker-notes="Conecta con la realidad actual: presión estacional del sistema de salud, datos públicos que existen pero no se convierten en decisión, y el riesgo de usar IA sin método.">
+    <p class="eyebrow">Contexto y relevancia actual</p>
+    <h2>Cada invierno, la red decide<br>con semanas de anticipación</h2>
+    <p class="sub" style="font-size:28px; max-width:1420px;">Turnos, camas y derivaciones dependen de saber <strong>cuánta demanda respiratoria viene</strong> por territorio y semana. El problema no es solo faltar de datos: es convertirlos en señal útil, reproducible y auditable.</p>
+    <div class="grid-3" style="margin-top:30px;">
+      <div class="card teal" data-step="1">
+        <h3>Presión estacional</h3>
+        <p>Picos de consultas respiratorias por frío y contaminación, con capacidad asistencial acotada. La oportunidad está en anticipar 1–4 semanas.</p>
+      </div>
+      <div class="card coral" data-step="2">
+        <h3>Datos públicos, decisión real</h3>
+        <p>DEIS publica millones de atenciones y Open-Meteo entrega clima histórico. La ventaja competitiva es el modelado y la lectura de negocio.</p>
+      </div>
+      <div class="card gold" data-step="3">
+        <h3>IA útil, no humo</h3>
+        <p>Gemini acerca los datos a perfiles no técnicos, pero la alerta y el pronóstico nacen de lógica determinística, medida y testeada.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Pregunta rectora -->
+  <section data-label="Pregunta rectora" data-speaker-notes="Explica cómo tradujiste una necesidad difusa a una pregunta medible: unidad de análisis, horizonte, métrica central y métrica de riesgo.">
+    <p class="eyebrow">De la necesidad de negocio a la pregunta analítica</p>
+    <h2>La pregunta rectora</h2>
+    <div class="quote" style="max-width:1620px;">"¿Cuántas consultas respiratorias esperar por Servicio de Salud y semana en las próximas 4 semanas, con qué incertidumbre, y cuándo emitir una alerta?"</div>
+    <div class="grid-4" style="margin-top:34px;">
+      <div class="card soft" data-step="1">
+        <div class="kicker">¿Dónde?</div>
+        <h3>Servicio de Salud</h3>
+        <p>29 unidades; se agrega desde establecimiento para evitar ruido y proteger comparabilidad.</p>
+      </div>
+      <div class="card soft" data-step="2">
+        <div class="kicker">¿Cuándo?</div>
+        <h3>Semana + horizonte</h3>
+        <p>Semana epidemiológica continua y pronóstico a 1, 2, 3 y 4 semanas hacia adelante.</p>
+      </div>
+      <div class="card soft" data-step="3">
+        <div class="kicker">¿Cuánto?</div>
+        <h3>P50 mediana</h3>
+        <p>Estimación central para planificación de recursos y comparación de error.</p>
+      </div>
+      <div class="card soft" data-step="4">
+        <div class="kicker">¿Riesgo?</div>
+        <h3>P90 / P95 + alerta</h3>
+        <p>Cola alta para decisión operativa: potencial exceso sobre línea base estacional.</p>
+      </div>
+    </div>
+    <div class="callout" data-tip="No es diagnóstico clínico ni inferencia causal: es un sistema de anticipación operativa con supuestos explícitos.">Sin prometer diagnóstico ni causalidad: pronóstico operativo, alertas y escenarios con supuestos explícitos.</div>
+  </section>
+
+  <!-- 4. Datos -->
+  <section data-label="Datos" data-speaker-notes="Destaca el trabajo de fuentes: DEIS SADU es la columna vertebral; Open-Meteo agrega exposición climática; ambos públicos y sin tarjeta.">
+    <p class="eyebrow">Fuentes de datos</p>
+    <h2>Dos fuentes públicas, cero tarjeta</h2>
+    <div class="grid-2">
+      <div class="card teal" data-step="1" data-tip="SADU = Sistema de Atención Diaria de Urgencias. Publica consultas y hospitalizaciones por establecimiento, semana, causa y edad.">
+        <h3>DEIS SADU — urgencias respiratorias</h3>
+        <p><strong>Parquet 27,2 MB</strong> · 3.820.590 filas × 25 columnas · 2014–2026 · actualizado 2026-12-23.</p>
+        <ul>
+          <li>29 Servicios de Salud · 725 establecimientos · 16 regiones.</li>
+          <li>Causas J00–J98, COVID U07 y hospitalizaciones totales.</li>
+          <li>Ventana 2019+: 2.879.686 filas · 419 semanas · 12.151 filas servicio-semana.</li>
+        </ul>
+      </div>
+      <div class="card gold" data-step="2">
+        <h3>Open-Meteo Historical Weather</h3>
+        <p><strong>16 regiones</strong> · 2019-01-01 → 2026-12-28 · 46.704 filas diarias · 0 días faltantes.</p>
+        <ul>
+          <li>Temperatura mínima, máxima, media y precipitación.</li>
+          <li>Agregado semanal: días fríos ≤5 °C y ≤2 °C.</li>
+          <li>Sin API key; llamada batched para evitar 429.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-2" style="margin-top:26px;">
+      <div class="callout coral" data-step="3" style="margin-top:0;"><strong>Límite honesto:</strong> no hay dato público de camas disponibles; "saturación" se aproxima como <strong>exceso sobre línea base estacional</strong>.</div>
+      <div class="callout gold" data-step="3" style="margin-top:0;"><strong>Ingeniería de datos:</strong> descarga con WAF-aware Playwright, normalización, cuarentena de 48 filas sin establecimiento y detección de semanas parciales.</div>
+    </div>
+  </section>
+
+  <!-- 5. Arquitectura -->
+  <section data-label="Arquitectura" data-speaker-notes="Recorre el flujo con los cinco pasos. La idea que debe quedar: cada capa tiene un contrato claro y se puede reemplazar el adaptador de nube.">
+    <p class="eyebrow">Arquitectura end-to-end</p>
+    <h2>Un flujo, cinco responsabilidades</h2>
+    <div class="flow">
+      <div class="flow-box" data-step="1">
+        <div class="step-no">1</div>
+        <h3>Ingesta</h3>
+        <p>Python · WAF-aware · reintentos · Parquet local.</p>
+        <div class="mono">DEIS + Open-Meteo<br>→ data/raw/</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box" data-step="2">
+        <div class="step-no">2</div>
+        <h3>Warehouse</h3>
+        <p>BigQuery Sandbox por lotes; datasets aislados.</p>
+        <div class="mono">bronze_resp<br>silver_resp · gold_resp</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box" data-step="3">
+        <div class="step-no">3</div>
+        <h3>Transformación</h3>
+        <p>dbt-bigquery: staging, intermediate, marts y 51 tests.</p>
+        <div class="mono">f_urgencias_semanal<br>dim_week · dim_health_service</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box" data-step="4">
+        <div class="step-no">4</div>
+        <h3>Analítica</h3>
+        <p>LightGBM cuantílico calibrado + alertas + escenarios.</p>
+        <div class="mono">P10/P50/P90/P95<br>alertas · escenarios</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="flow-box" data-step="5">
+        <div class="step-no">5</div>
+        <h3>Consumo</h3>
+        <p>Dashboard Streamlit + capa Gemini con guardarraíles.</p>
+        <div class="mono">make app<br>localhost:8502</div>
+      </div>
+    </div>
+    <div class="chips" style="margin-top:22px;">
+      <span class="chip light">Costo cero: Sandbox 10 GiB · 1 TiB/mes · expiración 60 días</span>
+      <span class="chip light">Sin DML: CREATE OR REPLACE + views</span>
+      <span class="chip light">Tests offline con mocks</span>
+      <span class="chip light">Repo reproducible en GitHub</span>
+    </div>
+  </section>
+
+  <!-- 6. Capa de datos -->
+  <section data-label="Capa de datos" data-speaker-notes="No digas 'hay tablas'; explica contratos, granularidad y controles de calidad. Menciona que el total respiratorio y COVID son series separadas.">
+    <p class="eyebrow">Modelado y calidad</p>
+    <h2>Capas con contratos y pruebas</h2>
+    <div class="grid-3">
+      <div class="card coral" data-step="1">
+        <h3>Bronze</h3>
+        <p class="mono" style="font-size:19px;">bronze_resp</p>
+        <ul>
+          <li><span class="mono">deis_weekly_service</span> · 140.844</li>
+          <li><span class="mono">weather_weekly_region</span> · 6.688</li>
+          <li><span class="mono">health_services</span> · 29</li>
+        </ul>
+        <p style="margin-top:10px;">Crudo conformado, carga idempotente (~22,7 MB).</p>
+      </div>
+      <div class="card teal" data-step="2">
+        <h3>Silver</h3>
+        <p class="mono" style="font-size:19px;">silver_resp</p>
+        <ul>
+          <li>3 vistas staging tipadas</li>
+          <li><span class="mono">int_urgencias_servicio_semana</span> · 12.151</li>
+          <li><span class="mono">int_semana_cobertura</span> · 419</li>
+        </ul>
+        <p style="margin-top:10px;">Pivot de causas, hospitalizaciones y cobertura semanal.</p>
+      </div>
+      <div class="card gold" data-step="3">
+        <h3>Gold</h3>
+        <p class="mono" style="font-size:19px;">gold_resp</p>
+        <ul>
+          <li><span class="mono">f_urgencias_semanal</span> · 12.151</li>
+          <li><span class="mono">f_exposicion_ambiental_semanal</span> · 6.688</li>
+          <li><span class="mono">urgencias_forecast</span> · 6.032</li>
+          <li><span class="mono">alertas</span> · <span class="mono">escenarios</span> · <span class="mono">cold_response</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="grid-4" style="margin-top:26px;" data-step="4">
+      <div class="kpi"><div class="num">51</div><div class="lbl">dbt PASS · 0 ERROR</div></div>
+      <div class="kpi"><div class="num">0</div><div class="lbl">duplicados / negativos</div></div>
+      <div class="kpi gold"><div class="num">48</div><div class="lbl">filas en cuarentena</div></div>
+      <div class="kpi coral"><div class="num">2</div><div class="lbl">semanas parciales 2026 detectadas (51 y 53)</div></div>
+    </div>
+    <div class="callout" style="margin-top:18px;" data-step="4"><strong>Contrato clave:</strong> <span class="mono">total_respiratory</span> (J00–J98) = suma de 6 causas y <strong>no incluye COVID U07</strong>; las hospitalizaciones solo existen como total respiratorio y COVID, no por causa individual.</div>
+  </section>
+
+  <!-- 7. Forecast -->
+  <section data-label="Forecast" data-speaker-notes="Explica por qué probabilístico y por qué la calibración es un paso de ingeniería, no un detalle. Muestra la tabla de comparación; reconoce la brecha de cobertura.">
+    <p class="eyebrow">Modelo de pronóstico</p>
+    <h2>P50 es el centro; P10–P90 es el riesgo</h2>
+    <div class="grid-2" style="grid-template-columns: 1.05fr .95fr;">
+      <div>
+        <div class="card teal" data-step="1">
+          <h3>Diseño sin fuga de información</h3>
+          <ul>
+            <li>Target: <span class="mono">consultations_total_respiratory</span> por servicio × semana.</li>
+            <li>Features: lags 0/1/2/4/52, medias móviles 4/8, máximo 4, clima de la semana origen, calendario de la semana objetivo y horizonte.</li>
+            <li>Backtest temporal: <strong>52 semanas holdout</strong> + <strong>52 semanas calibración</strong>; sin shuffle.</li>
+            <li>Calibración <span data-tip="Conformalized Quantile Regression: ajusta cada cuantil con residuos fuera de muestra para mejorar cobertura.">conformal</span> aditiva por horizonte y cuantil.</li>
+          </ul>
+        </div>
+      </div>
+      <div data-step="2">
+        <table>
+          <thead><tr><th>Variante</th><th class="num">MAE P50</th><th class="num">Pinball</th><th class="num">Cob. P10–P90</th></tr></thead>
+          <tbody>
+            <tr><td>Baseline histórico</td><td class="num">970,6</td><td class="num">252,3</td><td class="num">0,826</td></tr>
+            <tr><td>LightGBM raw</td><td class="num">550,3</td><td class="num">166,3</td><td class="num">0,627</td></tr>
+            <tr class="highlight"><td>LightGBM calibrado</td><td class="num">548,1</td><td class="num">160,2</td><td class="num">0,728</td></tr>
+          </tbody>
+        </table>
+        <div class="callout" style="margin-top:18px;">La calibración conformal mejora la cobertura de 0,627 → <strong>0,728</strong>, pero aún queda bajo el 0,80 nominal. <strong>No lo ocultamos: es el próximo tuning.</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Resultados -->
+  <section data-label="Resultados" data-speaker-notes="Muestra la tabla por horizonte: el error crece con el horizonte, como debe ser. Usa esta slide para hablar de métricas correctas para problemas de conteo.">
+    <p class="eyebrow">Resultados del backtest</p>
+    <h2>El error crece con el horizonte;<br>la incertidumbre también importa</h2>
+    <div class="grid-2" style="grid-template-columns: 1.15fr .85fr;">
+      <div>
+        <table>
+          <thead><tr><th>Horizonte</th><th class="num">Filas</th><th class="num">MAE</th><th class="num">Pinball</th><th class="num">Cob. P10–P90</th></tr></thead>
+          <tbody>
+            <tr><td>1 semana</td><td class="num">1.508</td><td class="num">363,8</td><td class="num">104,6</td><td class="num">0,726</td></tr>
+            <tr><td>2 semanas</td><td class="num">1.508</td><td class="num">492,7</td><td class="num">146,0</td><td class="num">0,723</td></tr>
+            <tr><td>3 semanas</td><td class="num">1.508</td><td class="num">623,5</td><td class="num">182,2</td><td class="num">0,727</td></tr>
+            <tr><td>4 semanas</td><td class="num">1.508</td><td class="num">712,3</td><td class="num">208,0</td><td class="num">0,737</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <div class="card gold">
+          <h3>Qué dice esto al negocio</h3>
+          <ul>
+            <li>A 1 semana el modelo es más útil para ajustar turnos.</li>
+            <li>A 4 semanas sirve para planificación gruesa y derivaciones.</li>
+            <li>Los intervalos son parte del producto: sin ellos no hay alerta defendible.</li>
+            <li>Mejor que baseline en MAE y pinball; cobertura a calibrar.</li>
+          </ul>
+        </div>
+        <div class="callout coral" style="margin-top:18px;" data-tip="Pinball loss evalúa cuantiles; MAE evalúa el error puntual del P50.">Pinball loss premia intervalos bien calibrados, no solo un buen promedio.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Alertas -->
+  <section data-label="Alertas" data-speaker-notes="Cuenta la regla de alerta y el trade-off. No vendas precisión alta: di que el recall es alto y la precisión baja, y qué harías para mejorarlo.">
+    <p class="eyebrow">De pronóstico a acción</p>
+    <h2>Alertas: cuándo un número<br>amerita una decisión</h2>
+    <div class="two-col">
+      <div>
+        <div class="card teal" data-step="1">
+          <h3>Baseline estacional</h3>
+          <p>Mediana de consultas del mismo servicio y semana epidemiológica en <strong>años anteriores</strong> al año objetivo. No usa el año que se está evaluando.</p>
+        </div>
+        <div class="card soft" data-step="2" style="margin-top:16px;">
+          <h3>Regla: P90 / baseline</h3>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:10px;">
+            <span class="tag green">verde &lt; 1,15</span>
+            <span class="tag yellow">amarilla ≥ 1,15</span>
+            <span class="tag orange">naranja ≥ 1,30</span>
+            <span class="tag red">roja ≥ 1,50</span>
+          </div>
+        </div>
+        <div class="callout coral" data-step="4" style="margin-top:16px;"><strong>Trade-off:</strong> recall <strong>0,837</strong> pero precisión <strong>0,328</strong> (tasa base 20,3%, tasa de alerta 51,7%). Sobre-dispara; hay que endurecer el umbral antes de uso operativo.</div>
+      </div>
+      <div data-step="3">
+        <table>
+          <thead><tr><th>Horizonte</th><th class="num">Precisión</th><th class="num">Recall</th><th class="num">F1</th></tr></thead>
+          <tbody>
+            <tr><td>1 semana</td><td class="num">0,459</td><td class="num">0,869</td><td class="num">0,601</td></tr>
+            <tr><td>2 semanas</td><td class="num">0,349</td><td class="num">0,840</td><td class="num">0,493</td></tr>
+            <tr><td>3 semanas</td><td class="num">0,292</td><td class="num">0,814</td><td class="num">0,430</td></tr>
+            <tr><td>4 semanas</td><td class="num">0,265</td><td class="num">0,824</td><td class="num">0,401</td></tr>
+          </tbody>
+        </table>
+        <div class="card dark-card" style="margin-top:18px;">
+          <h3>Último origen disponible</h3>
+          <p>29 servicios evaluados:<br><strong>5 rojas · 11 naranjas · 7 amarillas · 6 verdes</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Escenarios -->
+  <section data-label="Escenarios" data-speaker-notes="Explica que es una sensibilidad observacional, no causal. El valor es ordenar la conversación de capacidad bajo supuestos explícitos.">
+    <p class="eyebrow">Escenarios de demanda</p>
+    <h2>Planificar con supuestos explícitos</h2>
+    <div class="grid-2">
+      <div class="card teal" data-step="1">
+        <h3>Respuesta observacional al frío</h3>
+        <p>En semanas de invierno (18–38), comparo promedio de consultas cuando hay <strong>≥4 días fríos ≤5 °C</strong> vs semanas suaves <strong>≤1 día frío</strong>.</p>
+        <ul>
+          <li>29 servicios, razón recortada [1,0; 2,5].</li>
+          <li>Mediana 1,09 · p75 1,18 · máximo 1,29.</li>
+          <li>Es asociación observacional: <strong>no causal</strong>.</li>
+        </ul>
+      </div>
+      <div data-step="2">
+        <div class="card gold">
+          <h3>Tres escenarios</h3>
+          <ul>
+            <li><strong>Normal:</strong> factor 1,0.</li>
+            <li><strong>Frío moderado:</strong> 1 + 0,5 × (razón − 1).</li>
+            <li><strong>Frío extremo:</strong> razón completa.</li>
+          </ul>
+          <p style="margin-top:12px;">Aplicado a P50, P90 y P95: <strong>18.096 filas</strong> = 6.032 pronósticos × 3 escenarios.</p>
+        </div>
+        <div class="callout" data-step="3" style="margin-top:18px;">Uso: conversación de capacidad y priorización. <strong>No es una política ni una predicción causal.</strong></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11. IA -->
+  <section data-label="Capa IA" data-speaker-notes="La capa IA es acceso en lenguaje natural, no el cerebro del sistema. Muestra los guardarraíles y lo que el LLM no decide.">
+    <p class="eyebrow">IA generativa aplicada</p>
+    <h2>Gemini: productividad<br>con guardarraíles</h2>
+    <div class="grid-2">
+      <div class="card teal" data-step="1">
+        <h3>Qué hace</h3>
+        <ul>
+          <li>Pregunta en español → SQL de solo lectura sobre <span class="mono">gold_resp</span>.</li>
+          <li>Valida → ejecuta en BigQuery → devuelve tabla.</li>
+          <li>Demo en Streamlit, pestaña <strong>Capa IA Gemini</strong>.</li>
+        </ul>
+      </div>
+      <div class="card coral" data-step="2">
+        <h3>Guardarraíles</h3>
+        <ul>
+          <li>Solo <span class="mono">SELECT</span> / <span class="mono">WITH ... SELECT</span>.</li>
+          <li>Sin DML/DDL, sin múltiples sentencias ni comentarios.</li>
+          <li><span class="mono">LIMIT 1000</span> automático y máx. 50 MB facturados.</li>
+          <li>Service account de solo lectura + <span class="mono">APP_PASSWORD</span> en demo.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout gold" data-step="3" style="margin-top:22px;"><strong>Lo que NO hace:</strong> no decide alertas, no escribe datos, no reemplaza tests ni calibración. Puede fallar por cuota (429/503); su salida se valida y se muestra con la tabla.</div>
+  </section>
+
+  <!-- 12. Dashboard -->
+  <section data-label="Dashboard" data-speaker-notes="Recorre la app como una historia: KPIs → evolución → servicio → pronóstico → escenarios → alertas. Luego muestra la capa IA en la segunda pestaña.">
+    <p class="eyebrow">Producto visible</p>
+    <h2>Una app, dos preguntas:<br>¿qué pasa? y ¿qué quiero saber?</h2>
+    <div class="grid-2">
+      <div class="card teal">
+        <h3>Pestaña Dashboard</h3>
+        <ul>
+          <li><strong>KPIs:</strong> 29 servicios · 417 semanas · 33,5 M consultas · MAE global 548,1.</li>
+          <li>Evolución nacional + top 10 servicios.</li>
+          <li>Pronóstico P10/P50/P90/P95 por servicio y horizonte.</li>
+          <li>Escenarios de frío, comparación de modelos y alertas priorizadas.</li>
+        </ul>
+        <p class="mono" style="font-size:20px; margin-top:14px;">make app → localhost:8502</p>
+      </div>
+      <div class="card gold">
+        <h3>Pestaña Capa IA Gemini</h3>
+        <p style="font-size:24px; color:#1f393d;"><strong>Pregunta de ejemplo:</strong> "¿Qué servicios están en alerta roja en el horizonte 1?"</p>
+        <ul>
+          <li>Muestra SQL generado y estado del guardarraíl.</li>
+          <li>Tabla de resultados y bytes procesados.</li>
+          <li>Preguntas prediseñadas + caja libre para preguntas propias.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:22px;">Un solo relato: <strong>entender → anticipar → actuar</strong>, con la misma capa gold como fuente de verdad.</div>
+  </section>
+
+  <!-- 13. GCP a AWS -->
+  <section data-label="GCP a AWS" data-speaker-notes="No memorices servicios sueltos: traduce por función. Destaca que la lógica portable ya está separada de los adaptadores de nube.">
+    <p class="eyebrow">Portabilidad y entrevista técnica</p>
+    <h2>De GCP a AWS:<br>misma lógica, otro adaptador</h2>
+    <table>
+      <thead><tr><th>Función</th><th>Implementación actual (GCP)</th><th>Equivalente AWS</th></tr></thead>
+      <tbody>
+        <tr><td>Storage + warehouse</td><td>BigQuery Sandbox</td><td>S3 + Redshift Serverless</td></tr>
+        <tr><td>Carga</td><td>load job por lotes</td><td><span class="mono">COPY FROM S3</span> con <span class="mono">IAM_ROLE</span></td></tr>
+        <tr><td>Transformación</td><td>dbt-bigquery</td><td>dbt-redshift</td></tr>
+        <tr><td>Pronóstico / alertas</td><td>Python + LightGBM</td><td>Mismos scripts en Fargate/EC2/Glue</td></tr>
+        <tr><td>IA generativa</td><td>Gemini API</td><td>Bedrock o Gemini externo</td></tr>
+        <tr><td>Seguridad</td><td>Service account read-only</td><td>IAM role + políticas mínimas</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:20px;">Lo portable es el <strong>contrato y la lógica</strong> (ingesta, modelos dbt, features, métricas). Lo específico es el <strong>adaptador</strong> de nube.</div>
+  </section>
+
+  <!-- 14. Perfil -->
+  <section data-label="Tu perfil" data-speaker-notes="Conecta cada capa del proyecto con una habilidad concreta de tu perfil híbrido. La idea es dejar de decir 'sé herramientas' y pasar a 'convierto preguntas en sistemas medibles'.">
+    <p class="eyebrow">Perfil y habilidades · lo que este proyecto demuestra</p>
+    <h2>Data Engineering + BI<br>+ Data Science aplicado</h2>
+    <div class="grid-3">
+      <div class="card teal" data-step="1">
+        <h3>Data Engineering</h3>
+        <ul>
+          <li>Ingesta resiliente: WAF-aware, reintentos, API batched.</li>
+          <li>Parquet, BigQuery Sandbox, carga idempotente.</li>
+          <li>dbt con capas, contratos y 51 tests.</li>
+          <li>Diseño de proyecto reproducible y con costo controlado.</li>
+        </ul>
+      </div>
+      <div class="card gold" data-step="2">
+        <h3>BI / Analytics</h3>
+        <ul>
+          <li>Traducir una pregunta pública a KPIs y decisiones.</li>
+          <li>Elegir métricas: MAE, pinball, cobertura, precisión, recall.</li>
+          <li>Dashboard narrativo en Streamlit; experiencia previa con Tableau.</li>
+          <li>Comunicar límites y supuestos sin tecnicismos innecesarios.</li>
+        </ul>
+      </div>
+      <div class="card coral" data-step="3">
+        <h3>Data Science aplicado</h3>
+        <ul>
+          <li>Forecast probabilístico LightGBM + calibración conformal.</li>
+          <li>Backtest temporal sin fuga de información.</li>
+          <li>Alertas y escenarios con supuestos explícitos, sin claim causal.</li>
+          <li>IA generativa con guardarraíles y evaluación.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:20px;" data-step="3"><strong>Tu ángulo:</strong> no vendes "sé SQL y Python"; vendes que convertís una pregunta de negocio en un sistema medible, reproducible y auditable, de la fuente al tablero.</div>
+  </section>
+
+  <!-- 15. Cierre -->
+  <section data-label="Cierre" class="dark" data-speaker-notes="Cierra con el pitch corto y deja tres preguntas preparadas. Invita a conversar sobre el siguiente paso operativo.">
+    <p class="eyebrow">Cómo contarlo en entrevista</p>
+    <h1 style="font-size:60px; line-height:1.12; max-width:1640px;">"Convertí una pregunta de gestión pública en un sistema reproducible: ingesta, dbt, pronóstico probabilístico, alertas, escenarios y una capa de IA con guardarraíles."</h1>
+    <div class="grid-3" style="margin-top:34px;">
+      <div class="card dark-card">
+        <h3>Si preguntan por causalidad</h3>
+        <p>"Los datos son observacionales; los escenarios de frío son sensibilidad con supuestos, no un experimento."</p>
+      </div>
+      <div class="card dark-card">
+        <h3>Si preguntan por costos</h3>
+        <p>"Usé BigQuery Sandbox sin billing y mantuve todo portable: la misma lógica migra a S3 + Redshift con IAM y COPY."</p>
+      </div>
+      <div class="card dark-card">
+        <h3>Si preguntan qué falta</h3>
+        <p>"Calibrar P50–P95, endurecer alertas, integrar MP2.5/ISP y desplegar la app con observabilidad."</p>
+      </div>
+    </div>
+    <p class="lead" style="font-size:28px; margin-top:30px;">Gracias. ¿Qué decisión quieren mejorar primero con datos?</p>
+  </section>
+
+</deck-stage>
+
+<script src="deck-stage.js"></script>
+<script src="deck-enhance.js"></script>
+<script src="narration-script.js"></script>
+<!-- <script src="narration-audio.js"></script> -->
+<script src="deck-narration.js"></script>
+<script src="deck-export.js"></script>
+
+<script>
+(function () {
+  if (window.__deckWatchdog) return; window.__deckWatchdog = 1;
+  function defined() { return !!(window.customElements && customElements.get && customElements.get("deck-stage")); }
+  var box = null;
+  function clear() { if (box && box.parentNode) box.parentNode.removeChild(box); box = null; }
+  if (window.customElements && customElements.whenDefined) {
+    try { customElements.whenDefined("deck-stage").then(clear); } catch (e) {}
+  }
+  setTimeout(function () {
+    if (defined() || box) return;
+    box = document.createElement("div");
+    box.setAttribute("style", "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:8vw;background:#0b0b0f;color:#e9e9ee;font:500 16px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:center;");
+    var inner = document.createElement("div");
+    inner.style.maxWidth = "34em";
+    var h = document.createElement("div");
+    h.style.cssText = "font-size:22px;font-weight:700;margin-bottom:.55em;";
+    h.textContent = "Deck engine didn’t load";
+    var p = document.createElement("div");
+    p.style.opacity = ".82";
+    p.textContent = "You’re viewing this deck as a lone file without its companion scripts. Use the published standalone HTML.";
+    inner.appendChild(h); inner.appendChild(p); box.appendChild(inner);
+    (document.body || document.documentElement).appendChild(box);
+  }, 2200);
+})();
+</script>
+
+</body>
+</html>

@@ -62,6 +62,13 @@ make spike             # regenera docs/spike-t0-t3-report.md
 - “Saturación” se aproxima como exceso sobre línea base (no hay dato público de camas); no es diagnóstico médico.
 - SINCA MP2.5 e ISP virus quedan para Fase 2.
 
+## Presentación del proyecto
+
+Deck HTML animado (15 slides) con contexto, arquitectura, resultados, límites, traducción GCP→AWS, perfil y guion de entrevista:
+
+- `presentation/urgencias-respiratorias-deck.standalone.html` (standalone listo para abrir/compartir)
+- `presentation/README.md` (controles y estructura)
+
 ## Próximos pasos
 
 - T8: deploy en Streamlit Community Cloud + CI y docs de portafolio.
